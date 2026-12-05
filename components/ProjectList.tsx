@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useData } from "@/lib/DataContext";
 import { ProjectCard } from "./ProjectCard";
 import { Toggle } from "./ui/Toggle";
@@ -9,6 +9,26 @@ export function ProjectList() {
   const { projects, addProject } = useData();
   const [showArchived, setShowArchived] = useState(false);
   const [newName, setNewName] = useState("");
+  const jumped = useRef(false);
+
+  // Opened from the Daily Dashboard with ?project=<id>: scroll to that project and highlight it.
+  useEffect(() => {
+    if (jumped.current || !projects.length) return;
+    const id = new URLSearchParams(window.location.search).get("project");
+    if (!id) return;
+    const target = projects.find((p) => p.id === id);
+    if (!target) return;
+    if (target.archived) setShowArchived(true);
+    jumped.current = true;
+    setTimeout(() => {
+      const el = document.getElementById(`project-${id}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.style.transition = "box-shadow .3s";
+      el.style.boxShadow = "0 0 0 3px var(--color-primary, #2E7C86)";
+      setTimeout(() => { el.style.boxShadow = ""; }, 2500);
+    }, 150);
+  }, [projects]);
 
   const visible = useMemo(
     () => projects.filter((p) => showArchived || !p.archived).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),

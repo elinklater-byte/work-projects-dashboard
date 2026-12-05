@@ -31,7 +31,7 @@ export function ProjectCard({ project }: { project: Project }) {
   };
 
   return (
-    <div className={`bg-surface border border-border rounded-xl overflow-hidden ${project.archived ? "opacity-60" : ""}`}>
+    <div id={`project-${project.id}`} className={`bg-surface border border-border rounded-xl overflow-hidden scroll-mt-4 ${project.archived ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-center gap-3 p-3">
         <button type="button" onClick={() => setOpen((v) => !v)} className="text-text-muted shrink-0" aria-label="Toggle project">
           {open ? "▾" : "▸"}
